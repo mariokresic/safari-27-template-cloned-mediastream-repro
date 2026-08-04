@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebKit: template-cloned MediaStream video does not paint</title>
+  </head>
+  <body>
+    <h1>Template-cloned MediaStream video painting test</h1>
+    <p>
+      Both videos receive the same live MediaStream and report progressing playback. On affected Safari 27 builds, the
+      video created with <code>document.createElement()</code> paints normally, while the video cloned from a
+      <code>&lt;template&gt;</code> is empty. Drawing the cloned video to canvas still produces live frames.
+    </p>
+
+    <button id="start" type="button">Start camera</button>
+
+    <h2>Control: document.createElement(&quot;video&quot;)</h2>
+    <div id="control-container"></div>
+
+    <h2>Reproduction: template.content clone</h2>
+    <div id="clone-container"></div>
+
+    <h2>Canvas copied from the template-cloned video</h2>
+    <canvas id="canvas" width="320" height="240"></canvas>
+
+    <h2>Media state</h2>
+    <pre id="status">Press “Start camera”.</pre>
+
+    <script>
+      const configureVideo = (video) => {
+        video.width = 320;
+        video.height = 240;
+        video.autoplay = true;
+        video.muted = true;
+        video.playsInline = true;
+        return video;
+      };
+
+      const controlVideo = configureVideo(document.createElement("video"));
+      document.querySelector("#control-container").append(controlVideo);
+
+      const template = document.createElement("template");
+      template.innerHTML = '<video width="320" height="240" autoplay muted playsinline></video>';
+      const clonedVideo = configureVideo(template.content.firstElementChild.cloneNode(true));
+      document.querySelector("#clone-container").append(clonedVideo);
+
+      const canvas = document.querySelector("#canvas");
+      const context = canvas.getContext("2d");
+      const status = document.querySelector("#status");
+
+      const videoState = (video) => ({
+        currentTime: video.currentTime,
+        paused: video.paused,
+        readyState: video.readyState,
+        videoHeight: video.videoHeight,
+        videoWidth: video.videoWidth,
+      });
+
+      const updateOutput = () => {
+        if (clonedVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          context.drawImage(clonedVideo, 0, 0, canvas.width, canvas.height);
+        }
+
+        const stream = clonedVideo.srcObject;
+        const track = stream instanceof MediaStream ? stream.getVideoTracks()[0] : undefined;
+        status.textContent = JSON.stringify(
+          {
+            controlVideo: videoState(controlVideo),
+            templateClonedVideo: videoState(clonedVideo),
+            track: track && {
+              enabled: track.enabled,
+              muted: track.muted,
+              readyState: track.readyState,
+              settings: track.getSettings(),
+            },
+            userAgent: navigator.userAgent,
+          },
+          null,
+          2,
+        );
+      };
+
+      document.querySelector("#start").addEventListener("click", async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: true,
+          });
+
+          controlVideo.srcObject = stream;
+          clonedVideo.srcObject = stream;
+
+          await Promise.all([controlVideo.play(), clonedVideo.play()]);
+          window.setInterval(updateOutput, 100);
+        } catch (error) {
+          status.textContent = String(error?.stack ?? error);
+        }
+      });
+    </script>
+  </body>
+</html>
