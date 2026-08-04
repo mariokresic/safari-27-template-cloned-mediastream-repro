@@ -5,7 +5,9 @@ does not paint, even though playback progresses and the same video produces live
 
 ## Reproduce
 
-1. Open the [live reproduction](https://mariokresic.github.io/safari-27-template-cloned-mediastream-repro/) on an iPhone.
+1. Open either the [dependency-free reproduction](https://mariokresic.github.io/safari-27-template-cloned-mediastream-repro/)
+   or the [Solid JSX reproduction](https://mariokresic.github.io/safari-27-template-cloned-mediastream-repro/solid/)
+   on an iPhone.
 2. Press **Start camera** and grant camera permission.
 3. Compare the two video elements and the canvas output.
 
@@ -22,4 +24,14 @@ does not paint, even though playback progresses and the same video produces live
 
 - Both video creation paths work correctly.
 
-This is a single dependency-free HTML file and must be served over HTTPS or localhost for camera access.
+Both pages must be served over HTTPS or localhost for camera access. The root page is a single dependency-free HTML
+file. The Solid page is compiled from `solid-source/src/main.jsx` with Solid 1.9.11 and Vite.
+
+## Build the Solid reproduction
+
+```sh
+pnpm install
+pnpm build:solid
+```
+
+The production output is committed under `solid/` so GitHub Pages can serve it directly.

@@ -1,0 +1,17 @@
+{
+  "name": "safari-27-template-cloned-mediastream-repro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:solid": "vite build",
+    "dev:solid": "vite --host 0.0.0.0"
+  },
+  "dependencies": {
+    "solid-js": "1.9.11"
+  },
+  "devDependencies": {
+    "vite": "6.4.3",
+    "vite-plugin-solid": "2.11.10"
+  },
+  "packageManager": "pnpm@10.14.0"
+}
